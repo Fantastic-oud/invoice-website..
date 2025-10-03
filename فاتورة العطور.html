@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فاتورة العطور</title>
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            direction: rtl;
+            background-color: #f9f9f9;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .invoice-info {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            overflow: auto; /* يسمح بالتمرير إذا كانت المحتويات كثيرة */
+        }
+        .invoice-table th, .invoice-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+        .invoice-table th {
+            background-color: #f2f2f2;
+            color: #333;
+        }
+        .button-container {
+            text-align: right;
+            margin-top: 20px;
+        }
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            cursor: pointer;
+            border: 1px solid #28a745;
+            background-color: #28a745;
+            color: white;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #218838;
+            border-color: #218838;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>فاتورة العطور</h1>
+
+    <div class="invoice-info">
+        <p>تاريخ الفاتورة: <span id="invoice-date"></span></p>
+        <p>اسم العميل: <span id="customer-name">[اسم العميل]</span> | رقم الهاتف: <span id="customer-phone">[رقم الهاتف]</span></p>
+        <p>المحافظة: <span id="customer-city">[المحافظة]</span> | العنوان: <span id="customer-address">[العنوان]</span></p>
+        <p>رقم المندوب: <span id="representative-number">[رقم المندوب]</span> | طريقة الدفع: <span id="payment-method">[طريقة الدفع]</span></p>
+    </div>
+
+    <table class="invoice-table">
+        <thead>
+            <tr>
+                <th>الكود</th>
+                <th>اسم المنتج</th>
+                <th>العدد</th>
+                <th>البونص</th>
+            </tr>
+        </thead>
+        <tbody id="selectedProducts">
+            <!-- Selected products will be filled here -->
+        </tbody>
+    </table>
+
+    <div class="button-container" id="button-container">
+        <button onclick="saveInvoice()">حفظ كملف Excel</button>
+        <button onclick="saveAsImage()">حفظ كصورة</button>
+        <button onclick="saveAsPDF()">حفظ كملف PDF</button>
+        <button onclick="printInvoice()">طباعة</button>
+        <br>
+        <button onclick="goBack()">رجوع</button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.3/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <script>
+        window.onload = function() {
+            // تعيين تاريخ الفاتورة
+            const today = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('invoice-date').textContent = today.toLocaleDateString('ar-EG', options);
+            
+            const customerInfo = JSON.parse(localStorage.getItem('customerInfo')) || {};
+            document.getElementById('customer-name').textContent = customerInfo.name || 'غير متوفر';
+            document.getElementById('customer-phone').textContent = customerInfo.phone || 'غير متوفر';
+            document.getElementById('customer-city').textContent = customerInfo.city || 'غير متوفر';
+            document.getElementById('customer-address').textContent = customerInfo.address || 'غير متوفر';
+            document.getElementById('representative-number').textContent = customerInfo.agentId || 'غير متوفر';
+            document.getElementById('payment-method').textContent = customerInfo.paymentMethod || 'غير متوفر';
+
+            const selectedProducts = JSON.parse(localStorage.getItem('selectedProducts')) || [];
+            const productTableBody = document.getElementById('selectedProducts');
+
+            selectedProducts.forEach(product => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${product.code}</td>
+                    <td>${product.name}</td>
+                    <td>${product.quantity}</td>
+                    <td>${product.bonus}</td>
+                `;
+                productTableBody.appendChild(row);
+            });
+        };
+
+        function saveInvoice() {
+            const customerName = document.getElementById('customer-name').textContent || 'فاتورة';
+            const wb = XLSX.utils.book_new();
+            const customerData = [
+                ["اسم العميل", customerName],
+                ["رقم الهاتف", document.getElementById('customer-phone').textContent],
+                ["المحافظة", document.getElementById('customer-city').textContent],
+                ["العنوان", document.getElementById('customer-address').textContent],
+                ["رقم المندوب", document.getElementById('representative-number').textContent],
+                ["طريقة الدفع", document.getElementById('payment-method').textContent],
+                ["تاريخ الفاتورة", document.getElementById('invoice-date').textContent],
+            ];
+
+            const combinedData = customerData.concat([[""], ["الكود", "اسم المنتج", "العدد", "البونص"]]);
+            const selectedProducts = JSON.parse(localStorage.getItem('selectedProducts')) || [];
+            selectedProducts.forEach(product => {
+                combinedData.push([product.code, product.name, product.quantity, product.bonus]);
+            });
+
+            const wsCombined = XLSX.utils.aoa_to_sheet(combinedData);
+            XLSX.utils.book_append_sheet(wb, wsCombined, "فاتورة العطور");
+            XLSX.writeFile(wb, `${customerName}_فاتورة_العطور.xlsx`);
+        }
+
+        function saveAsImage() {
+            const customerName = document.getElementById('customer-name').textContent || 'فاتورة';
+            hideButtons();
+            html2canvas(document.body).then(canvas => {
+                const link = document.createElement('a');
+                link.href = canvas.toDataURL('image/png');
+                link.download = `${customerName}_فاتورة_العطور.png`;
+                link.click();
+                showButtons();
+            });
+        }
+
+        function saveAsPDF() {
+    const customerName = document.getElementById('customer-name').textContent || 'فاتورة';
+    document.getElementById('button-container').style.display = 'none';
+
+    // التأكد من أن جميع المنتجات موجودة في DOM
+    setTimeout(() => {
+        const element = document.body; // استخدم الجسم الكامل
+        
+        // الحصول على عدد المنتجات
+        const productCount = document.querySelectorAll('#selectedProducts tr').length;
+
+        // إضافة أسلوب خاص لتصغير حجم الخط إذا كان هناك أكثر من 8 منتجات
+        let style = document.createElement('style');
+        style.innerHTML = `
+            .invoice-table {
+                font-size: ${productCount > 8 ? '10px' : '12px'}; /* حجم الخط حسب عدد المنتجات */
+            }
+            .invoice-table th, .invoice-table td {
+                padding: ${productCount > 8 ? '5px' : '10px'}; /* تقليل padding */
+            }
+        `;
+        document.head.appendChild(style);
+
+        const opt = {
+            margin:       [10, 10, 10, 10], // margins: top, left, bottom, right
+            filename:     `${customerName}_فاتورة_العطور.pdf`,
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, useCORS: true }, // useCORS for loading images
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        html2pdf()
+            .from(element) // استخدم الجسم الكامل
+            .set(opt)
+            .save()
+            .then(() => {
+                showButtons();
+            });
+
+        // إزالة الأسلوب بعد الانتهاء
+        document.head.removeChild(style);
+    }, 100); // تأخير 100 مللي ثانية
+}
+        function printInvoice() {
+            hideButtons();
+            const printContents = document.body.innerHTML;
+            const newWindow = window.open('', '', 'height=600,width=800');
+            newWindow.document.write('<html><head><title>طباعة فاتورة العطور</title>');
+            newWindow.document.write('</head><body >');
+            newWindow.document.write(printContents);
+            newWindow.document.write('</body></html>');
+            newWindow.document.close();
+            newWindow.print();
+            showButtons();
+        }
+
+        function hideButtons() {
+            document.getElementById('button-container').style.display = 'none';
+        }
+
+        function showButtons() {
+            document.getElementById('button-container').style.display = 'block';
+        }
+
+        function goBack() {
+            window.location.href = "العطور.html"; // استبدل برابط صفحة العطور
+        }
+    </script>
+
+</body>
+</html>

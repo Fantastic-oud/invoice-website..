@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اوردرات العملاء</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+        }
+        h2 {
+            text-align: right;
+            margin-top: -10px;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .form-group, .product-option {
+            margin-bottom: 15px;
+            text-align: right;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            text-align: right;
+        }
+        input, select {
+            width: calc(100% - 22px);
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-align: right;
+            box-sizing: border-box;
+        }
+        .error {
+            color: red;
+            font-size: 12px;
+            text-align: right;
+        }
+        .button-container {
+            text-align: right;
+        }
+        .next-button, .navigate-button {
+            background-color: green;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+        .next-button:disabled, .navigate-button:disabled {
+            background-color: #ccc;
+        }
+        .section {
+            display: none;
+        }
+        .active {
+            display: block;
+        }
+        .required {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>اوردرات العملاء</h1>
+        <div id="customerInfo" class="section active">
+            <h2>معلومات العميل</h2>
+            <form id="customerForm">
+                <div class="form-group">
+                    <label for="customerName">اسم العميل <span id="nameRequired" class="required">*</span></label>
+                    <input type="text" id="customerName" required>
+                    <div class="error" id="nameError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="phoneNumber">رقم الهاتف <span id="phoneRequired" class="required">*</span></label>
+                    <input type="text" id="phoneNumber" maxlength="11" required>
+                    <div class="error" id="phoneError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="city">المحافظة <span id="cityRequired" class="required">*</span></label>
+                    <input type="text" id="city" required>
+                    <div class="error" id="cityError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="address">العنوان <span id="addressRequired" class="required">*</span></label>
+                    <input type="text" id="address">
+                    <div class="error" id="addressError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="delegateNumber">رقم المندوب <span id="delegateRequired" class="required">*</span></label>
+                    <input type="text" id="delegateNumber" maxlength="11" required>
+                    <div class="error" id="delegateError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="paymentMethod">طريقة الدفع</label>
+                    <select id="paymentMethod" required>
+                        <option value="نقد">نقد</option>
+                        <option value="اجل">اجل</option>
+                    </select>
+                </div>
+                <div class="button-container">
+                    <button type="button" class="next-button" id="nextButton" disabled>التالي</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="productSelection" class="section">
+            <h2>اختر نوع المنتج</h2>
+            <div class="product-option">
+                <a href="العطور.html" class="product-link">عطور</a>
+            </div>
+            <div class="product-option">
+                <a href="بخور.html" class="product-link">بخور و معطرات </a>
+            </div>
+            <div class="button-container">
+                <button class="navigate-button" id="goBackButton">رجوع</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const nameInput = document.getElementById('customerName');
+        const phoneInput = document.getElementById('phoneNumber');
+        const cityInput = document.getElementById('city');
+        const delegateInput = document.getElementById('delegateNumber');
+        const addressInput = document.getElementById('address');
+        const paymentInput = document.getElementById('paymentMethod');
+        const nextButton = document.getElementById('nextButton');
+
+        function validateInputs() {
+            const name = nameInput.value;
+            const phone = phoneInput.value;
+            const city = cityInput.value;
+            const delegate = delegateInput.value;
+            const address = addressInput.value; 
+            let valid = true;
+
+            document.querySelectorAll('.error').forEach(el => el.textContent = "");
+
+            // Validate name
+            if (!/^[\u0621-\u064A\u0660\u0626\u0623\u0628\u062A\u0641\u062D\u0643\u0644\u0645\u0648\u0646\u0629\sA-Za-z]+$/.test(name)) {
+                document.getElementById('nameError').textContent = "يجب أن يحتوي على حروف فقط.";
+                valid = false;
+            } else if (name.trim() === "") {
+                document.getElementById('nameError').textContent = "هذا الحقل مطلوب.";
+                valid = false;
+            }
+
+            // Validate phone
+            if (!/^[0-9\u0660-\u0669]{11}$/.test(phone)) {
+                document.getElementById('phoneError').textContent = "يجب أن يتكون من 11 رقم.";
+                valid = false;
+            } else if (phone.trim() === "") {
+                document.getElementById('phoneError').textContent = "هذا الحقل مطلوب.";
+                valid = false;
+            }
+
+            // Validate city
+            if (!/^[\u0621-\u064A\u0660\u0626\u0623\u0628\u062A\u0641\u062D\u0643\u0644\u0645\u0648\u0646\u0629\sA-Za-z]+$/.test(city)) {
+                document.getElementById('cityError').textContent = "يجب أن يحتوي على حروف فقط.";
+                valid = false;
+            } else if (city.trim() === "") {
+                document.getElementById('cityError').textContent = "هذا الحقل مطلوب.";
+                valid = false;
+            }
+
+            // Validate delegate number
+            if (!/^[0-9\u0660-\u0669]{11}$/.test(delegate)) {
+                document.getElementById('delegateError').textContent = "يجب أن يتكون من 11 رقم.";
+                valid = false;
+            } else if (delegate.trim() === "") {
+                document.getElementById('delegateError').textContent = "هذا الحقل مطلوب.";
+                valid = false;
+            }
+
+            nextButton.disabled = !valid;
+        }
+
+        function checkFieldCompletion(fieldInput, requiredSpan) {
+            if (fieldInput.value.trim() !== "") {
+                requiredSpan.style.display = 'none';
+            } else {
+                requiredSpan.style.display = 'inline';
+            }
+        }
+
+        nameInput.addEventListener('input', () => {
+            validateInputs();
+            checkFieldCompletion(nameInput, document.getElementById('nameRequired'));
+        });
+        phoneInput.addEventListener('input', () => {
+            validateInputs();
+            checkFieldCompletion(phoneInput, document.getElementById('phoneRequired'));
+        });
+        cityInput.addEventListener('input', () => {
+            validateInputs();
+            checkFieldCompletion(cityInput, document.getElementById('cityRequired'));
+        });
+        delegateInput.addEventListener('input', () => {
+            validateInputs();
+            checkFieldCompletion(delegateInput, document.getElementById('delegateRequired'));
+        });
+        addressInput.addEventListener('input', () => {
+            checkFieldCompletion(addressInput, document.getElementById('addressRequired'));
+        });
+
+        nextButton.addEventListener('click', function() {
+            validateInputs();
+            if (!nextButton.disabled) {
+                const customerInfo = {
+                    name: nameInput.value,
+                    phone: phoneInput.value,
+                    city: cityInput.value,
+                    address: addressInput.value,
+                    agentId: delegateInput.value,
+                    paymentMethod: paymentInput.value
+                };
+                localStorage.setItem('customerInfo', JSON.stringify(customerInfo));
+
+                document.getElementById('customerInfo').classList.remove('active');
+                document.getElementById('productSelection').classList.add('active');
+            }
+        });
+
+        document.getElementById('goBackButton').addEventListener('click', function() {
+            document.getElementById('productSelection').classList.remove('active');
+            document.getElementById('customerInfo').classList.add('active');
+        });
+    </script>
+</body>
+</html>

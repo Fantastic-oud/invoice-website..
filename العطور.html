@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صفحة العطور</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .category {
+            margin: 15px 0;
+            color: black;
+            font-size: 1.2em;
+            text-align: right;
+        }
+        .checkbox {
+            margin-left: 10px;
+            cursor: pointer;
+        }
+        .search-container {
+            text-align: right;
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            padding: 10px;
+            width: 80%;
+            max-width: 300px;
+            margin: 0 auto;
+            display: block;
+            direction: rtl;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            direction: rtl;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: right;
+        }
+        th {
+            background-color: #f4f4f4;
+        }
+        input[type="number"] {
+            width: 40px;
+            padding: 5px;
+            text-align: right;
+        }
+        .button-container {
+            text-align: right;
+            margin-top: 20px;
+        }
+        .navigate-button, .next-button, .hide-button {
+            background-color: green;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-left: 10px;
+        }
+        .hidden {
+            display: none;
+        }
+        .strikethrough {
+            text-decoration: line-through;
+        }
+        input[type="number"].disabled {
+            background-color: #e9ecef;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>صفحة العطور</h1>
+        
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="ابحث عن العطر أو الكود" oninput="filterTables()">
+        </div>
+
+        <div class="category">
+            الماس
+            <input type="checkbox" class="checkbox" onclick="toggleTable('الماس', this)">
+        </div>
+        <div id="الماس" class="hidden">
+            <table>
+                <thead>
+                    <tr>
+                        <th>الكود</th>
+                        <th>المنتج</th>
+                        <th>العدد</th>
+                        <th>البونص</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="product-list1"></tbody>
+            </table>
+        </div>
+
+        <div class="category">
+            لابونير
+            <input type="checkbox" class="checkbox" onclick="toggleTable('لابونير', this)">
+        </div>
+        <div id="لابونير" class="hidden">
+            <table>
+                <thead>
+                    <tr>
+                        <th>الكود</th>
+                        <th>المنتج</th>
+                        <th>العدد</th>
+                        <th>البونص</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="product-list2"></tbody>
+            </table>
+        </div>
+
+        <div class="category">
+            غلاتي
+            <input type="checkbox" class="checkbox" onclick="toggleTable('غلاتي', this)">
+        </div>
+        <div id="غلاتي" class="hidden">
+            <table>
+                <thead>
+                    <tr>
+                        <th>الكود</th>
+                        <th>المنتج</th>
+                        <th>العدد</th>
+                        <th>البونص</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="product-list3"></tbody>
+            </table>
+        </div>
+        
+        <div class="category">
+            زيوت
+            <input type="checkbox" class="checkbox" onclick="toggleTable('زيوت', this)">
+        </div>
+        <div id="زيوت" class="hidden">
+            <table>
+                <thead>
+                    <tr>
+                        <th>الكود</th>
+                        <th>المنتج</th>
+                        <th>العدد</th>
+                        <th>البونص</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="product-list4"></tbody>
+            </table>
+        </div>
+        
+        <div class="button-container">
+            <button class="next-button" onclick="goNext()">التالي</button>
+            <button class="navigate-button" onclick="goBack()">رجوع</button>
+        </div>
+    </div>
+
+    <script>
+        const products = {
+            الماس: [
+            { code: '52', name: 'ديستني' },
+                { code: '53', name: 'ماي ديزاير' },
+                { code: '54', name: 'عاشق العود' },
+                { code: '55', name: 'سحر العود' },
+                { code: '57', name: ' برايد' },
+                { code: '58', name: ' بيل هوم سبورت' },
+                { code: '59', name: ' كينج الكسير' },
+                { code: '60', name: ' سما العود' },
+                { code: '61', name: ' انفاس العود' },
+                { code: '63', name: ' فيجور' },
+                { code: '64', name: ' بيسو' },
+                { code: '65', name: ' مويرا' },
+                { code: '66', name: ' امبر عود' },
+                { code: '67', name: ' هامليتون' },
+                { code: '68', name: ' لاروزا' },
+                { code: '70', name: ' لى فورس' },
+                { code: '71', name: ' مثيرة' },
+                { code: '72', name: ' ايفيري داي سويتي' },
+                { code: '73', name: ' اورا' },
+                { code: '74', name: ' جيسي' },
+                { code: '75', name: ' نويت دي باريس' },
+                { code: '77', name: ' اوبيولانت' },
+                { code: '78', name: ' ايرث' },
+                { code: '79', name: ' اينامور' },
+                { code: '80', name: ' تيتانيوم' },
+                { code: '83', name: ' ذا كينج انتنس' },
+                { code: '84', name: ' ليدر' },
+                { code: '85', name: ' ريتشنس' },
+                { code: '86', name: ' ذا نايت كينج' },
+                { code: '88', name: ' بيتال' },
+                { code: '89', name: ' داليا' },
+                { code: '90', name: ' امير العود بلاك' },
+                { code: '91', name: ' امير العود اصدار خاص' },
+                { code: '92', name: ' ريفيرانت' },
+                { code: '93', name: ' ليجند ليدي' },
+                { code: '94', name: ' ليمير' },
+                { code: '95', name: ' سوفنير' },
+                { code: '96', name: ' سوفنير بايشن' },
+                { code: '97', name: ' ميريلا' },
+                { code: '98', name: ' اورا انتنيس' },
+                { code: '99', name: ' اليزيه سوبريم' },
+                { code: '100', name: ' اليزيه لانوي' },
+                { code: '101', name: ' العود الازرق' },
+                { code: '102', name: ' عريق' },
+                { code: '103', name: ' امير العود الذهبي' },
+                { code: '104', name: ' كويتي' },
+                { code: '105', name: ' انريتش' },
+                { code: '106', name: ' فاخر' },
+                { code: '107', name: ' مسك الشيوخ' },
+                { code: '108', name: ' قلب ابيض' },
+                { code: '109', name: ' شامخ' },
+                { code: '110', name: ' اسر' },
+                { code: '111', name: ' فيكتور عود' },
+                { code: '112', name: ' اوفيشن نوير' },
+                { code: '113', name: ' اوفيشن ابسليوت' },
+                { code: '114', name: ' ديفين' },
+                { code: '115', name: ' فنان' },
+                { code: '116', name: ' خشب العود' },
+                { code: '117', name: ' خلطة العود' },
+                { code: '118', name: ' صقر العرب الفضي' },
+                { code: '119', name: ' صقر العرب الذهبي' },
+                { code: '120', name: ' هيبة' },
+                { code: '121', name: ' عزيز اورينتال' },
+                { code: '122', name: ' عزيز ابسليوت' },
+                { code: '123', name: ' لونار' },
+                { code: '124', name: ' رونق العود' },
+                { code: '125', name: ' مسك خاص' },
+                { code: '126', name: ' مسك الرمان' },
+                { code: '145', name: ' اورا اديكشن' },
+                { code: '146', name: ' عطر بخاخ لارا' },
+                { code: '150', name: ' بيرق' },
+                { code: '151', name: ' مشهور' },
+                { code: '152', name: ' مغرم' },
+                { code: '155', name: ' وشاح' },
+                { code: '156', name: ' سول عود' },
+                { code: '157', name: ' سول ريد' },
+                { code: '158', name: ' سويت عود' },
+                { code: '169', name: ' وجاهة' },
+                { code: '170', name: ' سحر العود رويال' },
+                { code: '171', name: ' بريف مان' },
+                { code: '172', name: ' ميدنات سويتي' },
+                { code: '173', name: ' عاشق العود مبخر' },
+                { code: '175', name: ' مسك مارشميلو' },
+                { code: '176', name: ' بلولفونيا بخور' },
+                { code: '177', name: ' ارستقراط 200 مم' },
+                { code: '178', name: ' نوفالتي رجالي 200 مم' },
+                { code: '179', name: ' نوفالتي نسائي 200 مم' },
+                { code: '180', name: ' تراجيدي 200 مم' },
+                { code: '181', name: ' بيور بخور 200 مم' },
+                { code: '182', name: ' راديانت 200 مم' },
+                { code: '183', name: 'واو بيستاشيو 200 مم' },
+                { code: '189', name: 'اورا بلوم' },
+                { code: '190', name: 'اميرة العرب' },
+                { code: '192', name: 'سموكي مانجو' },
+                { code: '193', name: 'سموكي كوفي' },
+                { code: '196', name: 'سكوبيو 200 مل' },
+                { code: '197', name: 'بروفنس دور 200 مل' },
+                { code: '198', name: 'ايجر 200 مل' },
+                { code: '199', name: 'ميراكل 200 مل' },
+                { code: '200', name: 'هيلاريوس 200 مل' },
+                { code: '201', name: 'انجماتيك 200 مل' },
+                { code: '202', name: 'مجموعة جون انتن' },
+                { code: '203', name: 'باقة ايجر' },
+                { code: '204', name: 'باقة بروفنس' },
+                { code: '205', name: 'وودي' },
+                { code: '206', name: 'ايرث' },
+                { code: '207', name: 'تيتانيوم' },
+                { code: '208', name: 'بخاخ تيتانيوم بلو' },
+                { code: '209', name: 'بخاخ تكساس توباكو' },
+                { code: '210', name: 'بخاخ مسترال توباكو' },
+                { code: '211', name: 'بخاخ الينورا' },
+                { code: '212', name: 'بخاخ افينتورا' },
+                { code: '213', name: 'بخاخ ميجا بلو' },
+                { code: '214', name: 'بخاخ ميلانج انتنس' },
+                { code: '215', name: 'بخاخ ازور سينت' },
+                { code: '216', name: 'بخاخ اليكسير دي هوم' },
+                { code: '217', name: 'بخاخ سولانو اليكسير' },
+                { code: '218', name: 'بخاخ كليو نسائي' },
+                { code: '219', name: 'بخاخ فيلوريا' },
+                { code: '220', name: 'بخاخ ريذمانتنس' },
+            ],
+            لابونير: [
+            { code: '127', name: 'سيليست' },
+                { code: '128', name: 'ريميمبر مى بلو' },
+                { code: '129', name: 'ريميمبر مى نوير' },
+                { code: '130', name: 'قمرة' },
+                { code: '131', name: 'سوار' },
+                { code: '132', name: 'كيان' },
+                { code: '133', name: 'فرصة' },
+                { code: '159', name: 'سفاير اونكس' },
+                { code: '160', name: 'سفاير روج' },
+                { code: '161', name: 'بيو دي نوى انتنس' },
+                { code: '162', name: 'بلاك كافالير في اي' },
+                { code: '163', name: 'بلاك كافالير اكس اي' },
+                { code: '164', name: 'لاميرنا' },
+                { code: '165', name: 'فيرموني سويت' },
+                { code: '166', name: 'فيرموني سوار' },
+                { code: '167', name: 'لافينا' },
+                { code: '168', name: 'ساندي' },
+                { code: '174', name: 'بيو دي نويت انتنس نسائي' },
+                { code: '191', name: 'بلاك كافلير سيرج'},
+                { code: '194', name: 'كراميل لاتيه'},
+                { code: '195', name: 'ماري جولد'},
+            ],
+            غلاتي: [
+            { code: '134', name: 'سبلايم وود' },
+                { code: '135', name: 'بويز نوير' },
+                { code: '136', name: 'سينرجى هوم' },
+                { code: '137', name: 'بربل روز' },
+                { code: '138', name: 'ماجستيك وود' },
+                { code: '139', name: 'عنبر كاشمير' },
+                { code: '140', name: 'عود ارجينت' },
+                { code: '141', name: 'جست ليذر' },
+                { code: '142', name: 'جست عنبر' },
+                { code: '143', name: 'جست عود' },
+                { code: '144', name: 'جست توباكو' },
+                { code: '147', name: 'يوتوبيا ايسنس' },
+                { code: '148', name: 'عطر بخاخ يوتوبيا جست' },
+                { code: '149', name: 'يوتوبيا ايديل ' },
+                { code: '153', name: 'فارنا' },
+                { code: '154', name: 'فينتاج' },
+                { code: '205', name: 'اترنال باشن' },
+                { code: '207', name: 'سيرينيد' },
+                { code: '208', name: 'ايرس مسك' },
+                { code: '209', name: 'تشيري مسك' },
+                { code: '210', name: 'راسبيري مسك' },
+                { code: '211', name: 'كاندي مسك' },
+                { code: '212', name: 'ابسليوت مسك' },
+            ],
+            زيوت: [
+            { code: '193', name: ' عطر مركز صندلية' },
+                { code: '194', name: 'عطر مركز صندل ' },
+                { code: '195', name: 'عطر مركز خمرة' },
+                { code: '196', name: 'عطر مركز دلكة' },
+            ]
+        };
+
+        function createProductRows(category, productListId) {
+            const tbody = document.getElementById(productListId);
+            products[category].forEach((product) => {
+                const row = document.createElement('tr');
+                const isHidden = localStorage.getItem(`${category}-${product.code}`) === 'true';
+
+                row.innerHTML = `
+                    <td>${product.code}</td>
+                    <td class="product-name">${product.name}${isHidden ? ' (غير متوفر)' : ''}</td>
+                    <td><input type="number" value="0" min="0" max="999" class="quantity" ${isHidden ? 'disabled' : ''}></td>
+                    <td><input type="number" value="0" min="0" max="999" class="bonus" ${isHidden ? 'disabled' : ''}></td>
+                    <td>
+                        <button class="hide-button" onclick="toggleVisibility(this, '${category}', '${product.code}')">${isHidden ? 'إرجاع' : 'إخفاء'}</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+
+            // إعادة ترتيب الصفوف بناءً على حالة الإخفاء
+            reorderRows(tbody);
+        }
+
+        function reorderRows(tbody) {
+            const rows = Array.from(tbody.rows);
+            const hiddenRows = rows.filter(row => row.classList.contains('strikethrough'));
+            const visibleRows = rows.filter(row => !row.classList.contains('strikethrough'));
+
+            tbody.innerHTML = ''; // مسح المحتوى الحالي
+            visibleRows.forEach(row => tbody.appendChild(row)); // إضافة الصفوف المرئية أولاً
+            hiddenRows.forEach(row => tbody.appendChild(row)); // إضافة الصفوف المخفية في النهاية
+        }
+
+        window.onload = function() {
+            createProductRows('الماس', 'product-list1');
+            createProductRows('لابونير', 'product-list2');
+            createProductRows('غلاتي', 'product-list3');
+            createProductRows('زيوت', 'product-list4');
+        };
+
+        function toggleVisibility(button, category, code) {
+            const productRow = button.closest('tr');
+            const productName = productRow.querySelector('.product-name');
+            const quantityInput = productRow.querySelector('.quantity');
+            const bonusInput = productRow.querySelector('.bonus');
+
+            if (productRow.classList.contains('strikethrough')) {
+                productRow.classList.remove('strikethrough');
+                productName.textContent = productName.textContent.replace(' (غير متوفر)', '');
+                button.textContent = "إخفاء";
+                quantityInput.disabled = false;
+                bonusInput.disabled = false;
+                localStorage.removeItem(`${category}-${code}`);
+            } else {
+                productRow.classList.add('strikethrough');
+                productName.textContent += ' (غير متوفر)';
+                button.textContent = "إرجاع";
+                quantityInput.disabled = true;
+                bonusInput.disabled = true;
+                localStorage.setItem(`${category}-${code}`, 'true');
+                quantityInput.value = 0;
+                bonusInput.value = 0;
+            }
+
+            // إعادة ترتيب الصفوف بعد التغيير
+            reorderRows(productRow.closest('tbody'));
+        }
+
+        function toggleTable(category, checkbox) {
+            const table = document.getElementById(category);
+            if (checkbox.checked) {
+                table.classList.remove('hidden');
+            } else {
+                table.classList.add('hidden');
+            }
+        }
+
+        function goBack() {
+            window.location.href = 'products.html';
+        }
+
+        function goNext() {
+            const categories = ['الماس', 'لابونير', 'غلاتي', 'زيوت'];
+            const selectedProducts = [];
+
+            categories.forEach(category => {
+                const rows = document.getElementById(category).getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+                for (let row of rows) {
+                    const quantity = row.cells[2].getElementsByTagName('input')[0].value;
+                    const bonus = row.cells[3].getElementsByTagName('input')[0].value;
+                    const productCode = row.cells[0].textContent;
+                    const productName = row.cells[1].textContent;
+
+                    if (parseInt(quantity) > 0 || parseInt(bonus) > 0) {
+                        selectedProducts.push({
+                            code: productCode,
+                            name: productName,
+                            quantity: quantity,
+                            bonus: bonus
+                        });
+                    }
+                }
+            });
+
+            if (selectedProducts.length > 0) {
+                localStorage.setItem('selectedProducts', JSON.stringify(selectedProducts));
+                window.location.href = 'فاتورة العطور.html';
+            } else {
+                alert("يرجى تحديد العدد أو البونص للعطر قبل الانتقال.");
+            }
+        }
+
+        function filterTables() {
+            const searchInput = document.getElementById('searchInput').value.toLowerCase();
+            const categories = ['الماس', 'لابونير', 'غلاتي', 'زيوت'];
+
+            categories.forEach(category => {
+                const table = document.getElementById(category);
+                const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+                let hasVisibleRows = false;
+
+                for (let row of rows) {
+                    const code = row.cells[0].textContent.toLowerCase();
+                    const productName = row.cells[1].textContent.toLowerCase();
+
+                    if (code.includes(searchInput) || productName.includes(searchInput)) {
+                        row.style.display = '';
+                        hasVisibleRows = true;
+                    } else {
+                        row.style.display = 'none';
+                    }
+                }
+
+                table.style.display = hasVisibleRows ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>

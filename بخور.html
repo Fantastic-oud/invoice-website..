@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بخور ومعطرات</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .search-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            padding: 10px;
+            width: 80%;
+            max-width: 300px;
+            margin: 0 auto;
+            display: block;
+        }
+        .category {
+            text-align: right;
+            margin: 10px 0;
+            font-size: 1.2em; /* تكبير الخط */
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            direction: rtl;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: right;
+        }
+        th {
+            background-color: #f4f4f4;
+        }
+        input[type="number"] {
+            width: 40px;
+            padding: 5px;
+            text-align: right;
+        }
+        .button-container {
+            text-align: right;
+            margin-top: 20px;
+        }
+        .navigate-button, .next-button, .hide-button {
+            background-color: green;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-left: 10px;
+        }
+        .next-button:disabled {
+            background-color: #ccc;
+        }
+        .hidden {
+            display: none;
+        }
+        .strikethrough {
+            text-decoration: line-through;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>بخور ومعطرات</h1>
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="ابحث عن المنتج أو الكود" oninput="filterTable()">
+        </div>
+
+        <div class="category">
+            <label>
+                <input type="checkbox" id="incenseCheckbox" onclick="toggleTable('incenseTable', this)">  بخور
+            </label>
+        </div>
+        <table id="incenseTable" class="hidden">
+            <thead>
+                <tr>
+                    <th>الكود</th>
+                    <th>المنتج</th>
+                    <th>العدد</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody id="incenseRows">
+                <!-- المنتجات ستضاف هنا عبر JavaScript -->
+            </tbody>
+        </table>
+
+        <div class="category">
+            <label>
+                <input type="checkbox" id="fragranceCheckbox" onclick="toggleTable('fragranceTable', this)">  معطرات
+            </label>
+        </div>
+        <table id="fragranceTable" class="hidden">
+            <thead>
+                <tr>
+                    <th>الكود</th>
+                    <th>المنتج</th>
+                    <th>العدد</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody id="fragranceRows">
+                <!-- المنتجات ستضاف هنا عبر JavaScript -->
+            </tbody>
+        </table>
+
+        <div class="button-container">
+            <button class="next-button" id="nextButton" onclick="goToInvoice()" disabled>التالي</button>
+            <button class="navigate-button" onclick="goBack()">رجوع</button>
+        </div>
+    </div>
+
+    <script>
+        // مصفوفة المنتجات
+        const incenseProducts = [
+        { code: '1', name: 'بخور معمول عود ازرق' },
+            { code: '2', name: 'بخور معمول ليالي' },
+            { code: '3', name: 'بخور معمول بيت العز' },
+            { code: '4', name: 'بخور معمول سحر الكلمات' },
+            { code: '5', name: 'بخور معمول عاشق العود' },
+            { code: '6', name: 'بخور مبسوس سمو العود' },
+            { code: '7', name: 'بخور مبسوس امير العود' },
+            { code: '8', name: 'بخور مبسوس سلطاني' },
+            { code: '9', name: 'بخور ليالي' },
+            { code: '10', name: 'بخور عود العود ' },
+            { code: '11', name: 'بخور عود ازرق' },
+            { code: '12', name: 'بخور غلاة العود' },
+            { code: '13', name: 'بخور دخون العرب' },
+            { code: '14', name: 'بخور عماني' },
+            { code: '15', name: 'بخور عود البحرين' },
+            { code: '16', name: 'بخور عراقة' },
+            { code: '17', name: 'بخور امير العود اصدار خاص' },
+            { code: '18', name: 'بخور عود السلاطين' },
+            { code: '19', name: 'بخور رونق العود' },
+            { code: '20', name: 'بخور روح العود' },
+            { code: '21', name: 'بخور عود مبخر ' },
+            { code: '22', name: 'بخور عاشق العود ' },
+            { code: '23', name: 'بخور  سحر الكلمات' },
+            { code: '24', name: 'بخور سحر العود' },
+            { code: '25', name: 'بخور عود المشاهير' },
+            { code: '26', name: 'بخور عود حرير' },
+            { code: '27', name: 'بخور عتيق ' },
+            { code: '28', name: 'بخور كنوز العود' },
+            { code: '29', name: 'بخور المشاعر' },
+            { code: '30', name: 'بخور رقائق العود' },
+            { code: '31', name: 'بخور جوهرة العود' },
+            { code: '32', name: 'بخو حبايب' },
+            { code: '33', name: 'بخورالاكابر' },
+            { code: '34', name: 'بخور الأثير' },
+            { code: '35', name: 'بخور كويتي' },
+            { code: '36', name: 'بخور معمول كويتي' },
+            { code: '37', name: 'بخور عاشق العود الذهبي' },
+            { code: '38', name: 'بخور أمير العود' },
+            { code: '39', name: 'بخور حكاية' },
+            { code: '40', name: 'بخور أسطورة العود' },
+            { code: '41', name: 'بخور معمول مبخر طائفي' },
+            { code: '42', name: 'بخور عود خصوصي' },
+            { code: '43', name: 'بخور معمول دوسري الماس' },
+            { code: '44', name: 'بخور معمول سعودي فاخر' },
+            { code: '45', name: 'سحر الكلمات شوكولاته' },
+            { code: '46', name: 'عود تاتش شوكولاته' },
+            { code: '47', name: 'بخور موكا' },
+            { code: '48', name: 'بخور بالهيل' },
+            { code: '49', name: 'بخور تباهي' },
+            { code: '50', name: 'بخور معمول المباركية' },
+            { code: '51', name: 'بخور معمول خلخال' },
+        ];
+
+        const fragranceProducts = [
+        { code: '190', name: 'معطر سحر الكلمات  ' },
+            { code: '191', name: 'معطر كويتي' },
+            { code: '192', name: 'معطر ماجستيك' },
+            { code: '193', name: 'معطر سلطاني' },
+            { code: '194', name: 'معطر فانيلا روز' },
+            { code: '195', name: 'معطر عاشق العود' },
+            { code: '196', name: 'معطر امير العود' },
+            { code: '197', name: 'معطر الضيافة ' },
+            { code: '198', name: 'معطر جواد العود' },
+            { code: '199', name: 'معطر قصر الشيوخ ' },
+            { code: '200', name: ' معطر عاشق العود رويال' },
+            { code: '201', name: 'معطر مسك التوت ' },
+            { code: '202', name: 'معطر برائحة الحرم ' },
+            { code: '203', name: 'معطر  لارا ' },
+            { code: '204', name: 'معطر  امير العود اصدار خاص ' }
+        ];
+
+        // دالة لإضافة المنتجات إلى الجداول
+        function loadProducts() {
+            const incenseRows = document.getElementById('incenseRows');
+            incenseProducts.forEach(product => {
+                const row = document.createElement('tr');
+                row.id = 'incense' + product.code;
+                row.innerHTML = `
+                    <td>${product.code}</td>
+                    <td class="product-name">${product.name}</td>
+                    <td><input type="number" id="quantity${product.code}" value="0" min="0" max="999" oninput="updateNextButtonState()"></td>
+                    <td>
+                        <button class="hide-button" onclick="toggleVisibility('${row.id}', this)">إخفاء</button>
+                    </td>
+                `;
+                incenseRows.appendChild(row);
+            });
+
+            const fragranceRows = document.getElementById('fragranceRows');
+            fragranceProducts.forEach(product => {
+                const row = document.createElement('tr');
+                row.id = 'fragrance' + product.code;
+                row.innerHTML = `
+                    <td>${product.code}</td>
+                    <td class="product-name">${product.name}</td>
+                    <td><input type="number" id="quantity${product.code}" value="0" min="0" max="999" oninput="updateNextButtonState()"></td>
+                    <td>
+                        <button class="hide-button" onclick="toggleVisibility('${row.id}', this)">إخفاء</button>
+                    </td>
+                `;
+                fragranceRows.appendChild(row);
+            });
+        }
+
+        // دالة للعودة إلى الصفحة السابقة
+        function goBack() {
+            window.location.href = 'products.html'; // Navigate back to the products page
+        }
+
+        // دالة للانتقال إلى صفحة الفاتورة
+        function goToInvoice() {
+            const selectedProducts = [];
+            const quantityInputs = document.querySelectorAll('input[type="number"]');
+
+            quantityInputs.forEach(input => {
+                const quantity = parseInt(input.value);
+                if (quantity > 0) {
+                    const code = input.id.replace('quantity', '');
+                    const product = [...incenseProducts, ...fragranceProducts].find(p => p.code === code);
+                    selectedProducts.push({ code: product.code, name: product.name, quantity: quantity });
+                }
+            });
+
+            // تخزين المنتجات المختارة في التخزين المحلي
+            localStorage.setItem('selectedProducts', JSON.stringify(selectedProducts));
+
+            // الانتقال إلى صفحة الفاتورة
+            window.location.href = 'فاتورة البخور.html'; // Navigate to the invoice page
+        }
+
+        // تفعيل زر "التالي" عند إدخال الكمية
+        function updateNextButtonState() {
+            const quantityInputs = document.querySelectorAll('input[type="number"]');
+            let nextButtonEnabled = false;
+            quantityInputs.forEach(input => {
+                if (parseInt(input.value) > 0) {
+                    nextButtonEnabled = true;
+                }
+            });
+            document.getElementById('nextButton').disabled = !nextButtonEnabled;
+        }
+
+        // إضافة مستمع للأحداث على تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProducts(); // تحميل المنتجات عند تحميل الصفحة
+        });
+
+        // دالة لتصفية الجدول
+        function filterTable() {
+            const searchInput = document.getElementById('searchInput').value.toLowerCase();
+            const incenseRows = document.querySelectorAll('#incenseTable tbody tr');
+            const fragranceRows = document.querySelectorAll('#fragranceTable tbody tr');
+
+            let incenseVisible = false;
+            let fragranceVisible = false;
+
+            // تصفية جدول البخور
+            incenseRows.forEach(row => {
+                const code = row.cells[0].textContent.toLowerCase();
+                const productName = row.cells[1].textContent.toLowerCase();
+                if (code.includes(searchInput) || productName.includes(searchInput)) {
+                    row.classList.remove('hidden');
+                    incenseVisible = true;
+                } else {
+                    row.classList.add('hidden');
+                }
+            });
+
+            // تصفية جدول المعطرات
+            fragranceRows.forEach(row => {
+                const code = row.cells[0].textContent.toLowerCase();
+                const productName = row.cells[1].textContent.toLowerCase();
+                if (code.includes(searchInput) || productName.includes(searchInput)) {
+                    row.classList.remove('hidden');
+                    fragranceVisible = true;
+                } else {
+                    row.classList.add('hidden');
+                }
+            });
+
+            // إظهار أو إخفاء رأس الجدول بناءً على وجود منتجات
+            document.getElementById('incenseTable').querySelector('thead').style.display = incenseVisible ? '' : 'none';
+            document.getElementById('fragranceTable').querySelector('thead').style.display = fragranceVisible ? '' : 'none';
+        }
+
+        // دالة لتبديل الرؤية
+        function toggleVisibility(productId, button) {
+            const productRow = document.getElementById(productId);
+            const productName = productRow.querySelector('.product-name');
+            const quantityInput = productRow.querySelector('input[type="number"]');
+
+            if (productRow.classList.contains('strikethrough')) {
+                productRow.classList.remove('strikethrough');
+                productName.textContent = productName.textContent.replace(' (غير متوفر)', '');
+                button.textContent = "إخفاء";
+                quantityInput.disabled = false;
+            } else {
+                productRow.classList.add('strikethrough');
+                productName.textContent += ' (غير متوفر)';
+                button.textContent = "إرجاع";
+                quantityInput.value = 0; // Reset quantity to 0
+                quantityInput.disabled = true;
+
+                // نقل الصف إلى نهاية الجدول
+                const tbody = productRow.parentElement;
+                tbody.appendChild(productRow);
+            }
+        }
+
+        // دالة لتبديل عرض الجدول بناءً على حالة مربع التحديد
+        function toggleTable(tableId, checkbox) {
+            const table = document.getElementById(tableId);
+            if (checkbox.checked) {
+                table.classList.remove('hidden');
+            } else {
+                table.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
